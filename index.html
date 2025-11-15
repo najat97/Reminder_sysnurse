@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>مذكّر الأدوية للممرضات</title>
+    <style>
+        :root {
+            --bg: #f7f8fa;
+            --card: #ffffff;
+            --txt: #111;
+            --muted: #667085;
+            --pri: #3b82f6;
+            --pri2: #1d4ed8;
+            --ok: #16a34a;
+            --warn: #f59e0b;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--txt);
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial
+        }
+
+        .wrap {
+            max-width: 980px;
+            margin: 32px auto;
+            padding: 0 16px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px 16px
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 8px 0 12px
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: var(--muted);
+            margin: 10px 0 6px
+        }
+
+        input,
+        select,
+        button,
+        textarea {
+            font: inherit
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #fff
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px
+        }
+
+        .row-4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 12px
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            cursor: pointer
+        }
+
+        .btn-primary {
+            background: var(--pri);
+            border-color: var(--pri);
+            color: #fff
+        }
+
+        .btn-primary:hover {
+            background: var(--pri2)
+        }
+
+        .btn-ok {
+            background: var(--ok);
+            border-color: var(--ok);
+            color: #fff
+        }
+
+        .btn-warn {
+            background: var(--warn);
+            border-color: var(--warn);
+            color: #111
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px
+        }
+
+        th,
+        td {
+            text-align: right;
+            padding: 10px 8px
+        }
+
+        thead th {
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        tbody tr {
+            background: #fff;
+            border: 1px solid #e5e7eb
+        }
+
+        tbody td:first-child {
+            border-radius: 10px 0 0 10px
+        }
+
+        tbody td:last-child {
+            border-radius: 0 10px 10px 0
+        }
+
+        .topbar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px
+        }
+
+        .nav {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .nav button {
+            border-radius: 999px;
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            background: #fff
+        }
+
+        .nav .active {
+            background: #e0ebff;
+            border-color: #c7dbff
+        }
+
+        .pill {
+            display: inline-block;
+            background: #eef2ff;
+            border: 1px solid #e5e7eb;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: #3730a3
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 12px;
+            max-width: 520px;
+            width: 92%;
+            padding: 18px;
+            border: 1px solid #e5e7eb
+        }
+
+        .danger {
+            color: var(--danger)
+        }
+
+        .ok {
+            color: var(--ok)
+        }
+
+        .warn {
+            color: var(--warn)
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <div class="nav">
+                <button id="tab-login" class="active">تسجيل الدخول</button>
+                <button id="tab-schedule">جدولة الأدوية</button>
+                <button id="tab-alerts">شاشة التنبيه</button>
+            </div>
+            <div>
+                <span id="userBadge" class="pill hidden"></span>
+                <button id="logoutBtn" class="btn hidden">تسجيل الخروج</button>
+            </div>
+        </div>
+
+        < !-- شاشة الدخول -->
+            <section id="screen-login" class="card">
+                <h2>تسجيل الدخول</h2>
+                <p class="muted">للعرض السريع: اسم المستخدم <b>nurse</b>وكلمة المرور <b>1234</b></p>
+                <div class="row">
+                    <div>
+                        <label>اسم المستخدم</label>
+                        <input id="login-username" placeholder="مثال: nurse" autocomplete="username" />
+                    </div>
+                    <div>
+                        <label>كلمة المرور</label>
+                        <input id="login-password" type="password" placeholder="••••••"
+                            autocomplete="current-password" />
+                    </div>
+                </div>
+                <div class="actions" style="margin-top:12px">
+                    <button id="loginBtn" class="btn-primary">دخول</button>
+                </div>
+                <p id="loginMsg" class="muted"></p>
+            </section>
+
+            <!-- شاشة الجدولة -->
+            <section id="screen-schedule" class="card hidden">
+                <h2>جدولة الأدوية</h2>
+                <div class="row-3">
+                    <div>
+                        <label>اسم المريض</label>
+                        <input id="f-patient" placeholder="اسم المريض" />
+                    </div>
+                    <div>
+                        <label>اسم الدواء</label>
+                        <input id="f-med" placeholder="مثال: Paracetamol" />
+                    </div>
+                    <div>
+                        <label>الجرعة</label>
+                        <input id="f-dose" placeholder="مثال: 500 mg" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div>
+                        <label>التاريخ والوقت</label>
+                        <input id="f-datetime" type="datetime-local" />
+                    </div>
+                    <div>
+                        <label>ملاحظات (اختياري)</label>
+                        <input id="f-notes" placeholder="أي ملاحظات" />
+                    </div>
+                </div>
+                <div class="actions" style="margin-top:12px">
+                    <button id="addScheduleBtn" class="btn-primary">إضافة جرعة</button>
+                    <button id="clearAllBtn" class="btn-danger">حذف الكل</button>
+                </div>
+                <h3 style="margin-top:22px">الجرعات المجدولة</h3>
+                <div class="muted" id="emptyHint">لا توجد جرعات بعد—أضيفي أول جرعة من النموذج أعلاه.</div>
+                <div style="overflow:auto;margin-top:8px">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>المريض</th>
+                                <th>الدواء</th>
+                                <th>الجرعة</th>
+                                <th>الوقت</th>
+                                <th>الحالة</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doseTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- شاشة التنبيه -->
+            <section id="screen-alerts" class="card hidden">
+                <h2>شاشة التنبيه</h2>
+                <div class="row-4">
+                    <div>
+                        <label>نغمة التنبيه</label>
+                        <select id="tone">
+                            <option value="sine">Sine (ناعمة)</option>
+                            <option value="square">Square (قوية)</option>
+                            <option value="triangle">Triangle (هادئة)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>مستوى الصوت</label>
+                        <input id="volume" type="range" min="0" max="100" value="80" />
+                    </div>
+                    <div>
+                        <label>مدة الرنين (ثواني)</label>
+                        <input id="duration" type="number" min="1" max="30" value="6" />
+                    </div>
+                    <div>
+                        <label>تكرار التنبيه كل (دقائق) حتى التأكيد</label>
+                        <input id="repeatMins" type="number" min="1" max="30" value="2" />
+                    </div>
+                </div>
+                <div class="actions" style="margin-top:12px">
+                    <button id="testToneBtn" class="btn">تجربة الصوت</button>
+                    <button id="enableNotiBtn" class="btn">تفعيل إشعارات المتصفح</button>
+                    <span class="pill" id="notiStatus">الإشعارات: غير مفعّلة</span>
+                </div>
+
+                <h3 style="margin-top:20px">الجرعات المستحقة/القريبة</h3>
+                <div id="dueList" class="muted">لا توجد جرعات مستحقة الآن.</div>
+            </section>
+            <div class="footer">نموذج أولي لمشروع التخرج — يعمل محليًا ويحفظ البيانات بالمتصفح</div>
+    </div>
+
+    <!-- نافذة التنبيه -->
+    <div id="alertModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal">
+            <h3 style="margin-top:0">تنبيه جرعة <span class="warn">مستحقة الآن</span></h3>
+            <div id="alertBody" class="muted" style="margin:10px 0 14px"></div>
+            <div class="actions">
+                <button id="markGivenBtn" class="btn-ok">تم إعطاء الجرعة</button>
+                <button id="snoozeBtn" class="btn-warn">تأجيل 10 دقائق</button>
+                <button id="stopSoundBtn" class="btn">إيقاف الصوت</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // ======== حالة الجلسة البسيطة ========
+        const DEFAULT_USER = { username: "nurse", password: "1234", name: "ممرضة" };
+        const session = {
+            isLoggedIn: () => !!localStorage.getItem("authUser"),
+            login(u) { localStorage.setItem("authUser", JSON.stringify(u)); },
+            logout() { localStorage.removeItem("authUser"); },
+            current() { try { return JSON.parse(localStorage.getItem("authUser") || "null"); } catch { return null } }
+        };
+
+        // ======== تخزين الجرعات ========
+        function loadDoses() {
+            try { return JSON.parse(localStorage.getItem("doses") || "[]"); } catch { return []; }
+        }
+        function saveDoses(arr) { localStorage.setItem("doses", JSON.stringify(arr)); }
+
+        // جرعة: {id, patient, med, dose, dtISO, notes, status: 'due'|'given'|'skipped'|'delayed', alerted:false}
+        function addDose(d) {
+            const arr = loadDoses();
+            arr.push(d);
+            saveDoses(arr);
+        }
+        function updateDose(id, patch) {
+            const arr = loadDoses().map(x => x.id === id ? { ...x, ...patch } : x);
+            saveDoses(arr);
+        }
+        function deleteDose(id) {
+            const arr = loadDoses().filter(x => x.id !== id);
+            saveDoses(arr);
+        }
+        function clearAll() { saveDoses([]); }
+
+        // ======== عناصر DOM ========
+        const tabs = {
+            login: document.getElementById('tab-login'),
+            schedule: document.getElementById('tab-schedule'),
+            alerts: document.getElementById('tab-alerts'),
+        };
+        const screens = {
+            login: document.getElementById('screen-login'),
+            schedule: document.getElementById('screen-schedule'),
+            alerts: document.getElementById('screen-alerts'),
+        };
+        const userBadge = document.getElementById('userBadge');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Login inputs
+        const loginU = document.getElementById('login-username');
+        const loginP = document.getElementById('login-password');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginMsg = document.getElementById('loginMsg');
+        // Schedule inputs
+        const fPatient = document.getElementById('f-patient');
+        const fMed = document.getElementById('f-med');
+        const fDose = document.getElementById('f-dose');
+        const fDt = document.getElementById('f-datetime');
+        const fNotes = document.getElementById('f-notes');
+        const addBtn = document.getElementById('addScheduleBtn');
+        const clearBtn = document.getElementById('clearAllBtn');
+        const doseTable = document.getElementById('doseTable');
+        const emptyHint = document.getElementById('emptyHint');
+
+        // Alerts controls
+        const toneSel = document.getElementById('tone');
+        const volSel = document.getElementById('volume');
+        const durSel = document.getElementById('duration');
+        const repSel = document.getElementById('repeatMins');
+        const testBtn = document.getElementById('testToneBtn');
+        const notiBtn = document.getElementById('enableNotiBtn');
+        const notiStatus = document.getElementById('notiStatus');
+        const dueList = document.getElementById('dueList');
+
+        // Modal
+        const alertModal = document.getElementById('alertModal');
+        const alertBody = document.getElementById('alertBody');
+        const markGivenBtn = document.getElementById('markGivenBtn');
+        const snoozeBtn = document.getElementById('snoozeBtn');
+        const stopSoundBtn = document.getElementById('stopSoundBtn');
+
+        // ======== تبديل الشاشات ========
+        function setActiveTab(which) {
+            for (const el of [tabs.login, tabs.schedule, tabs.alerts]) el.classList.remove('active');
+            for (const k in screens) screens[k].classList.add('hidden');
+            if (which === 'login') { tabs.login.classList.add('active'); screens.login.classList.remove('hidden'); }
+            if (which === 'schedule') { tabs.schedule.classList.add('active'); screens.schedule.classList.remove('hidden'); }
+            if (which === 'alerts') { tabs.alerts.classList.add('active'); screens.alerts.classList.remove('hidden'); }
+        }
+        tabs.login.onclick = () => setActiveTab('login');
+        tabs.schedule.onclick = () => { if (!session.isLoggedIn()) return tipLogin(); setActiveTab('schedule'); renderTable(); };
+        tabs.alerts.onclick = () => { if (!session.isLoggedIn()) return tipLogin(); setActiveTab('alerts'); renderDueList(); };
+
+        function tipLogin() { alert("الرجاء تسجيل الدخول أولاً."); setActiveTab('login'); }
+
+        // ======== دخول وخروج ========
+        function updateAuthUI() {
+            if (session.isLoggedIn()) {
+                const u = session.current();
+                userBadge.textContent = "مسجل: " + (u?.name || u?.username || "مستخدم");
+                userBadge.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+                tabs.schedule.disabled = false; tabs.alerts.disabled = false;
+            } else {
+                userBadge.classList.add('hidden'); logoutBtn.classList.add('hidden');
+                tabs.schedule.disabled = true; tabs.alerts.disabled = true;
+            }
+        }
+        loginBtn.onclick = () => {
+            const u = loginU.value.trim();
+            const p = loginP.value.trim();
+            if ((u === DEFAULT_USER.username && p === DEFAULT_USER.password) || (u && p)) {
+                session.login({ username: u, name: u });
+                loginMsg.textContent = "تم تسجيل الدخول بنجاح.";
+                updateAuthUI();
+                setActiveTab('schedule');
+            } else {
+                loginMsg.textContent = "بيانات الدخول غير صحيحة.";
+            }
+        };
+        logoutBtn.onclick = () => { session.logout(); updateAuthUI(); setActiveTab('login'); };
+
+        // ======== جدول الجرعات ========
+        function renderTable() {
+            const data = loadDoses().sort((a, b) => new Date(a.dtISO) - new Date(b.dtISO));
+            doseTable.innerHTML = "";
+            emptyHint.style.display = data.length ? 'none' : 'block';
+            data.forEach(d => {
+                const tr = document.createElement('tr');
+                const fmt = new Date(d.dtISO).toLocaleString('ar-SA');
+                tr.innerHTML = `
+          <td>${d.patient}</td>
+          <td>${d.med}</td>
+          <td>${d.dose}</td>
+          <td><span title="${d.dtISO}">${fmt}</span></td>
+          <td>
+            ${d.status === 'given' ? '<span class="ok">أُعطيَت</span>' :
+                        d.status === 'delayed' ? '<span class="warn">مؤجلة</span>' :
+                            d.status === 'skipped' ? '<span class="danger">متخطي</span>' :
+                                '<span class="pill">مجدولة</span>'}
+          </td>
+          <td class="actions">
+            <button class="btn-ok" data-act="given" data-id="${d.id}">تم إعطاؤها</button>
+            <button class="btn-warn" data-act="delay" data-id="${d.id}">تأجيل 10 د</button>
+<button class="btn" data-act="skip" data-id="${d.id}">تخطي</button>
+            <button class="btn-danger" data-act="del" data-id="${d.id}">حذف</button>
+          </td>`;
+                doseTable.appendChild(tr);
+            });
+            doseTable.onclick = (e) => {
+                const btn = e.target.closest('button'); if (!btn) return;
+                const id = btn.getAttribute('data-id'); const act = btn.getAttribute('data-act');
+                if (act === 'del') { deleteDose(id); renderTable(); renderDueList(); return; }
+                if (act === 'given') { updateDose(id, { status: 'given', givenAt: new Date().toISOString() }); }
+                if (act === 'delay') { const d = loadDoses().find(x => x.id === id); if (d) { const t = new Date(d.dtISO); t.setMinutes(t.getMinutes() + 10); updateDose(id, { status: 'delayed', dtISO: t.toISOString(), alerted: false }); } }
+                if (act === 'skip') { updateDose(id, { status: 'skipped' }); }
+                renderTable(); renderDueList();
+            };
+        }
+        addBtn.onclick = () => {
+            const patient = fPatient.value.trim();
+            const med = fMed.value.trim();
+            const dose = fDose.value.trim();
+            const dt = fDt.value;
+            if (!patient || !med || !dose || !dt) { alert("أدخلي جميع الحقول المطلوبة."); return; }
+            const id = crypto.randomUUID?.() || String(Date.now() + Math.random());
+            addDose({ id, patient, med, dose, dtISO: new Date(dt).toISOString(), notes: fNotes.value.trim(), status: 'due', alerted: false });
+            fPatient.value = fMed.value = fDose.value = fNotes.value = "";
+            fDt.value = "";
+            renderTable(); renderDueList();
+        };
+
+        clearBtn.onclick = () => {
+            if (confirm("سيتم حذف جميع الجرعات المجدولة. متابعة؟")) { clearAll(); renderTable(); renderDueList(); }
+        };
+
+        // ======== تنبيهات الصوت والإشعارات ========
+        let audioCtx = null, gainNode = null, osc = null, alarmTimer = null, isAlarming = false, currentAlertId = null;
+
+        function playBeep(kind = 'sine', seconds = 6, volume = 0.8) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            gainNode = audioCtx.createGain(); gainNode.gain.value = volume;
+            osc = audioCtx.createOscillator(); osc.type = kind; osc.frequency.value = 880; // A5
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            osc.start();
+            setTimeout(stopBeep, seconds * 1000);
+        }
+        function stopBeep() {
+            try { if (osc) { osc.stop(); osc.disconnect(); osc = null; } if (gainNode) { gainNode.disconnect(); gainNode = null; } } catch { }
+        }
+
+        function vibrate(ms = 300) { if ('vibrate' in navigator) navigator.vibrate(ms); }
+
+        function showAlertModal(d) {
+            alertBody.innerHTML = `
+        <div><b>المريض:</b> ${d.patient}</div>
+        <div><b>الدواء:</b> ${d.med}</div>
+        <div><b>الجرعة:</b> ${d.dose}</div>
+        <div><b>وقت الاستحقاق:</b> ${new Date(d.dtISO).toLocaleString('ar-SA')}</div>`;
+            alertModal.classList.remove('hidden');
+        }
+
+        function hideAlertModal() { alertModal.classList.add('hidden'); }
+        // إشعارات المتصفح
+        function updateNotiStatus() {
+            const s = Notification?.permission || 'default'; notiStatus.textContent = "الإشعارات: " + (s === 'granted' ? 'مفعّلة' : (s === 'denied' ? 'مرفوضة' : 'غير مفعّلة'));
+        }
+        updateNotiStatus();
+        notiBtn.onclick = async () => {
+            if (!("Notification" in window)) { alert("المتصفح لا يدعم الإشعارات."); return; }
+            const perm = await Notification.requestPermission();
+            updateNotiStatus();
+            if (perm === 'granted') { new Notification("تم تفعيل الإشعارات لهذا الموقع"); }
+        };
+        function sendBrowserNoti(d) {
+            if (Notification?.permission === 'granted') {
+                const n = new Notification("تنبيه جرعة مستحقة", {
+                    body: `${d.patient} — ${d.med} (${d.dose})`,
+                    tag: d.id,
+                });
+                n.onclick = () => window.focus();
+            }
+        }
+
+        // ======== فحص الجرعات المستحقة ========
+        function getDueDoses() {
+            const now = new Date();
+            const arr = loadDoses().filter(x => x.status !== 'given' && x.status !== 'skipped');
+            // نعتبر الجرعة "مستحقة" إذا وقتها <= الآن + 1 دقيقة
+            return arr.filter(x => new Date(x.dtISO) <= new Date(now.getTime() + 60 * 1000));
+        }
+
+        function renderDueList() {
+            const due = getDueDoses().sort((a, b) => new Date(a.dtISO) - new Date(b.dtISO));
+            if (!due.length) { dueList.textContent = "لا توجد جرعات مستحقة الآن."; return; }
+            const html = due.map(d => `
+        <div class="card" style="margin:8px 0;padding:12px">
+          <div><b>${d.patient}</b> — ${d.med} <span class="pill">${d.dose}</span></div>
+ <div class="muted">الوقت: ${new Date(d.dtISO).toLocaleString('ar-SA')}</div>
+          <div class="actions" style="margin-top:8px">
+            <button class="btn-ok" data-act="given" data-id="${d.id}">تم إعطاؤها</button>
+            <button class="btn-warn" data-act="delay" data-id="${d.id}">تأجيل 10 د</button>
+          </div>
+        </div>`).join("");
+            dueList.innerHTML = html;
+            dueList.onclick = (e) => {
+                const btn = e.target.closest('button'); if (!btn) return;
+                const id = btn.getAttribute('data-id'); const act = btn.getAttribute('data-act');
+                if (act === 'given') { updateDose(id, { status: 'given', givenAt: new Date().toISOString() }); }
+                if (act === 'delay') { const d = loadDoses().find(x => x.id === id); if (d) { const t = new Date(d.dtISO); t.setMinutes(t.getMinutes() + 10); updateDose(id, { status: 'delayed', dtISO: t.toISOString(), alerted: false }); } }
+                renderTable(); renderDueList();
+            };
+        }
+
+        // مؤقت فحص كل 10 ثوانٍ
+        setInterval(() => {
+            if (!session.isLoggedIn()) return;
+            const due = getDueDoses();
+            if (!due.length) return;
+            // اختر أول واحدة غير مُنبهة بعد
+            const target = due.find(d => !d.alerted) || due[0];
+            if (!target) return;
+            currentAlertId = target.id;
+            updateDose(target.id, { alerted: true });
+            // شغّل التنبيه الصوتي + اهتزاز + إشعار
+            const vol = parseInt(volSel.value, 10) / 100;
+            const dur = Math.max(1, Math.min(30, parseInt(durSel.value, 10) || 6));
+            playBeep(toneSel.value, dur, vol);
+            vibrate(400);
+            sendBrowserNoti(target);
+            showAlertModal(target);
+
+            // إعادة الرنين كل N دقائق حتى التأكيد
+            clearInterval(alarmTimer);
+            const rp = Math.max(1, Math.min(30, parseInt(repSel.value, 10) || 2));
+            isAlarming = true;
+            alarmTimer = setInterval(() => {
+                if (!isAlarming) return;
+                playBeep(toneSel.value, dur, vol);
+                vibrate(300);
+            }, rp * 60 * 1000);
+
+        }, 10 * 1000);
+
+        // أزرار النافذة
+        stopSoundBtn.onclick = () => { isAlarming = false; stopBeep(); clearInterval(alarmTimer); };
+        markGivenBtn.onclick = () => {
+            if (!currentAlertId) return hideAlertModal();
+            updateDose(currentAlertId, { status: 'given', givenAt: new Date().toISOString() });
+            isAlarming = false; stopBeep(); clearInterval(alarmTimer); hideAlertModal();
+            renderTable(); renderDueList();
+        };
+        snoozeBtn.onclick = () => {
+            if (!currentAlertId) return hideAlertModal();
+            const d = loadDoses().find(x => x.id === currentAlertId); if (d) {
+                const t = new Date(d.dtISO); t.setMinutes(t.getMinutes() + 10);
+                updateDose(currentAlertId, { status: 'delayed', dtISO: t.toISOString(), alerted: false });
+            }
+            isAlarming = false; stopBeep(); clearInterval(alarmTimer); hideAlertModal();
+            renderTable(); renderDueList();
+        };
+
+        // تجربة الصوت
+        testBtn.onclick = () => {
+            const vol = parseInt(volSel.value, 10) / 100;
+            const dur = Math.max(1, Math.min(30, parseInt(durSel.value, 10) || 3));
+            playBeep(toneSel.value, dur, vol);
+        };
+
+        // بدء الواجهة
+        updateAuthUI();
+        setActiveTab('login');
+        // اجعلي وقت الإدخال يبدأ الآن + 10 دقائق لتسهيل التجربة
+        const pad2 = n => (n < 10 ? '0' + n : n);
+        const now = new Date(Date.now() + 10 * 60 * 1000);
+        const local = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + 'T' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        document.getElementById('f-datetime').value = local;
+    </script>
+</body>
+
+</html>
